@@ -25,7 +25,6 @@ export default function Operadores() {
 
     if (error) {
       console.error(error);
-      alert("Error al cargar los operadores.");
     } else {
       setOperadores(data || []);
     }
@@ -50,38 +49,28 @@ export default function Operadores() {
       return;
     }
 
+    alert("Operador eliminado correctamente.");
     obtenerOperadores();
   }
 
-  function claseEstado(estado) {
-    if (estado === "Disponible") return "estadoActivo";
-    if (estado === "Asignado") return "estadoAsignado";
-    if (estado === "Descanso") return "estadoMantenimiento";
+  const operadoresFiltrados = operadores.filter(
+    (operador) => {
+      const texto = buscar.toLowerCase();
 
-    return "estadoInactivo";
-  }
-
-  const operadoresFiltrados = operadores.filter((operador) => {
-    const texto = buscar.toLowerCase();
-
-    return (
-      operador.nombre?.toLowerCase().includes(texto) ||
-      operador.licencia?.toLowerCase().includes(texto) ||
-      operador.telefono?.toLowerCase().includes(texto) ||
-      operador.correo?.toLowerCase().includes(texto)
-    );
-  });
+      return (
+        operador.nombre?.toLowerCase().includes(texto) ||
+        operador.licencia?.toLowerCase().includes(texto) ||
+        operador.correo?.toLowerCase().includes(texto)
+      );
+    }
+  );
 
   return (
     <main className="pagina">
-
       <div className="encabezadoPagina">
         <div>
           <h1>Gestión de Operadores</h1>
-
-          <p>
-            Consulta y administra los operadores registrados.
-          </p>
+          <p>Administra los operadores registrados.</p>
         </div>
 
         <Link
@@ -93,7 +82,6 @@ export default function Operadores() {
       </div>
 
       <section className="contenido">
-
         <div className="busqueda">
           <input
             type="text"
@@ -104,7 +92,6 @@ export default function Operadores() {
         </div>
 
         <div className="tablaContenedor">
-
           <table>
             <thead>
               <tr>
@@ -119,63 +106,52 @@ export default function Operadores() {
             </thead>
 
             <tbody>
-
               {cargando ? (
-
                 <tr>
                   <td colSpan="7" className="sinDatos">
                     Cargando operadores...
                   </td>
                 </tr>
-
               ) : operadoresFiltrados.length > 0 ? (
-
                 operadoresFiltrados.map((operador) => (
-
                   <tr key={operador.id}>
                     <td>{operador.id}</td>
                     <td>{operador.nombre}</td>
                     <td>{operador.licencia}</td>
-                    <td>{operador.telefono}</td>
-                    <td>{operador.correo}</td>
+                    <td>{operador.telefono || "-"}</td>
+                    <td>{operador.correo || "-"}</td>
+                    <td>{operador.estado}</td>
 
                     <td>
-                      <span
-                        className={claseEstado(
-                          operador.estado
-                        )}
-                      >
-                        {operador.estado}
-                      </span>
-                    </td>
+                      <div className="acciones">
+                        <Link
+                          href={`/operadores/editar/${operador.id}`}
+                          className="botonEditar"
+                        >
+                          Editar
+                        </Link>
 
-                    <td>
-                      <button
-                        className="botonEliminar"
-                        onClick={() =>
-                          eliminarOperador(operador.id)
-                        }
-                      >
-                        Eliminar
-                      </button>
+                        <button
+                          className="botonEliminar"
+                          onClick={() =>
+                            eliminarOperador(operador.id)
+                          }
+                        >
+                          Eliminar
+                        </button>
+                      </div>
                     </td>
                   </tr>
-
                 ))
-
               ) : (
-
                 <tr>
                   <td colSpan="7" className="sinDatos">
                     No hay operadores registrados.
                   </td>
                 </tr>
-
               )}
-
             </tbody>
           </table>
-
         </div>
       </section>
     </main>

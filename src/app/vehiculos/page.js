@@ -25,7 +25,6 @@ export default function Vehiculos() {
 
     if (error) {
       console.error(error);
-      alert("Error al cargar los vehículos.");
     } else {
       setVehiculos(data || []);
     }
@@ -34,7 +33,9 @@ export default function Vehiculos() {
   }
 
   async function eliminarVehiculo(id) {
-    const confirmar = confirm("¿Deseas eliminar este vehículo?");
+    const confirmar = confirm(
+      "¿Deseas eliminar este vehículo?"
+    );
 
     if (!confirmar) return;
 
@@ -44,30 +45,12 @@ export default function Vehiculos() {
       .eq("id", id);
 
     if (error) {
-      console.error(error);
       alert("No se pudo eliminar el vehículo.");
       return;
     }
 
     alert("Vehículo eliminado correctamente.");
-
     obtenerVehiculos();
-  }
-
-  function claseEstado(estado) {
-    if (estado === "Disponible") {
-      return "estadoActivo";
-    }
-
-    if (estado === "Asignado") {
-      return "estadoAsignado";
-    }
-
-    if (estado === "Mantenimiento") {
-      return "estadoMantenimiento";
-    }
-
-    return "estadoInactivo";
   }
 
   const vehiculosFiltrados = vehiculos.filter((vehiculo) => {
@@ -86,13 +69,13 @@ export default function Vehiculos() {
       <div className="encabezadoPagina">
         <div>
           <h1>Gestión de Vehículos</h1>
-
-          <p>
-            Consulta y administra las unidades de transporte registradas.
-          </p>
+          <p>Administra las unidades registradas.</p>
         </div>
 
-        <Link href="/vehiculos/nuevo" className="botonPrincipal">
+        <Link
+          href="/vehiculos/nuevo"
+          className="botonPrincipal"
+        >
           + Nuevo vehículo
         </Link>
       </div>
@@ -101,7 +84,7 @@ export default function Vehiculos() {
         <div className="busqueda">
           <input
             type="text"
-            placeholder="Buscar por placa, tipo, marca o modelo..."
+            placeholder="Buscar vehículo..."
             value={buscar}
             onChange={(e) => setBuscar(e.target.value)}
           />
@@ -136,17 +119,19 @@ export default function Vehiculos() {
                     <td>{vehiculo.placa}</td>
                     <td>{vehiculo.tipo}</td>
                     <td>{vehiculo.marca}</td>
-                    <td>{vehiculo.modelo || "Sin dato"}</td>
-                    <td>{vehiculo.capacidad || "Sin dato"}</td>
-
-                    <td>
-                      <span className={claseEstado(vehiculo.estado)}>
-                        {vehiculo.estado}
-                      </span>
-                    </td>
+                    <td>{vehiculo.modelo || "-"}</td>
+                    <td>{vehiculo.capacidad || "-"}</td>
+                    <td>{vehiculo.estado}</td>
 
                     <td>
                       <div className="acciones">
+                        <Link
+                          href={`/vehiculos/editar/${vehiculo.id}`}
+                          className="botonEditar"
+                        >
+                          Editar
+                        </Link>
+
                         <button
                           className="botonEliminar"
                           onClick={() =>

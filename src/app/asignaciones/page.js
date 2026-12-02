@@ -22,27 +22,20 @@ export default function Asignaciones() {
       .from("asignaciones")
       .select(`
         id,
+        ruta_id,
+        vehiculo_id,
+        operador_id,
         fecha,
         hora,
         estado,
-        rutas (
-          nombre
-        ),
-        vehiculos (
-          placa
-        ),
-        operadores (
-          nombre
-        )
+        rutas(nombre),
+        vehiculos(placa),
+        operadores(nombre)
       `)
       .order("id", { ascending: true });
 
     if (error) {
       console.error(error);
-
-      alert(
-        "Error al cargar las asignaciones."
-      );
     } else {
       setAsignaciones(data || []);
     }
@@ -63,58 +56,30 @@ export default function Asignaciones() {
       .eq("id", id);
 
     if (error) {
-      alert("No se pudo eliminar.");
+      alert("No se pudo eliminar la asignación.");
       return;
     }
 
+    alert("Asignación eliminada correctamente.");
     obtenerAsignaciones();
-  }
-
-  function claseEstado(estado) {
-    if (estado === "Finalizada") {
-      return "estadoActivo";
-    }
-
-    if (estado === "Programada") {
-      return "estadoAsignado";
-    }
-
-    if (estado === "En ruta") {
-      return "estadoMantenimiento";
-    }
-
-    return "estadoInactivo";
   }
 
   const filtradas = asignaciones.filter((a) => {
     const texto = buscar.toLowerCase();
 
     return (
-      a.rutas?.nombre
-        ?.toLowerCase()
-        .includes(texto) ||
-
-      a.vehiculos?.placa
-        ?.toLowerCase()
-        .includes(texto) ||
-
-      a.operadores?.nombre
-        ?.toLowerCase()
-        .includes(texto)
+      a.rutas?.nombre?.toLowerCase().includes(texto) ||
+      a.vehiculos?.placa?.toLowerCase().includes(texto) ||
+      a.operadores?.nombre?.toLowerCase().includes(texto)
     );
   });
 
   return (
     <main className="pagina">
-
       <div className="encabezadoPagina">
-
         <div>
           <h1>Gestión de Asignaciones</h1>
-
-          <p>
-            Relaciona rutas, vehículos y operadores.
-          </p>
+          <p>Administra los servicios registrados.</p>
         </div>
 
         <Link
@@ -123,26 +88,19 @@ export default function Asignaciones() {
         >
           + Nueva asignación
         </Link>
-
       </div>
 
       <section className="contenido">
-
         <div className="busqueda">
-
           <input
             type="text"
             placeholder="Buscar asignación..."
             value={buscar}
-            onChange={(e) =>
-              setBuscar(e.target.value)
-            }
+            onChange={(e) => setBuscar(e.target.value)}
           />
-
         </div>
 
         <div className="tablaContenedor">
-
           <table>
             <thead>
               <tr>
@@ -158,82 +116,54 @@ export default function Asignaciones() {
             </thead>
 
             <tbody>
-
               {cargando ? (
-
                 <tr>
-                  <td colSpan="8">
+                  <td colSpan="8" className="sinDatos">
                     Cargando asignaciones...
                   </td>
                 </tr>
-
               ) : filtradas.length > 0 ? (
-
                 filtradas.map((a) => (
-
                   <tr key={a.id}>
-
                     <td>{a.id}</td>
-
-                    <td>
-                      {a.rutas?.nombre}
-                    </td>
-
-                    <td>
-                      {a.vehiculos?.placa}
-                    </td>
-
-                    <td>
-                      {a.operadores?.nombre}
-                    </td>
-
+                    <td>{a.rutas?.nombre || "-"}</td>
+                    <td>{a.vehiculos?.placa || "-"}</td>
+                    <td>{a.operadores?.nombre || "-"}</td>
                     <td>{a.fecha}</td>
-
-                    <td>{a.hora}</td>
-
-                    <td>
-                      <span
-                        className={claseEstado(
-                          a.estado
-                        )}
-                      >
-                        {a.estado}
-                      </span>
-                    </td>
+                    <td>{a.hora || "-"}</td>
+                    <td>{a.estado}</td>
 
                     <td>
-                      <button
-                        className="botonEliminar"
-                        onClick={() =>
-                          eliminarAsignacion(a.id)
-                        }
-                      >
-                        Eliminar
-                      </button>
-                    </td>
+                      <div className="acciones">
+                        <Link
+                          href={`/asignaciones/editar/${a.id}`}
+                          className="botonEditar"
+                        >
+                          Editar
+                        </Link>
 
+                        <button
+                          className="botonEliminar"
+                          onClick={() =>
+                            eliminarAsignacion(a.id)
+                          }
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
                   </tr>
-
                 ))
-
               ) : (
-
                 <tr>
-                  <td
-                    colSpan="8"
-                    className="sinDatos"
-                  >
+                  <td colSpan="8" className="sinDatos">
                     No hay asignaciones registradas.
                   </td>
                 </tr>
-
               )}
-
             </tbody>
           </table>
-
         </div>
-
       </section>
     </main>
   );
